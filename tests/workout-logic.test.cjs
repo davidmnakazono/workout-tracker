@@ -56,5 +56,12 @@ const tick=ms=>context.advance(ms);
   const backup=JSON.stringify({version:2,workouts:all});await api.importData({text:async()=>backup});assert.equal((await api.all()).length,8);
   await api.importData({text:async()=>'{"workouts":[{}]}'});assert.equal((await api.all()).length,8);
   assert.ok(map.has('old-d')&&map.has('old-m'));
+
+  // Follow-along v10: test no-repeat 40s/20s structure, then run all six through real timer logic.
+  for(const routine of context.window.ROUTINES.calisthenics){const work=routine.blocks.filter(b=>b.seconds===40 && b.move);assert.equal(work.length,20);assert.equal(new Set(work.map(b=>b.title)).size,20);assert.equal(routine.blocks.length,50);for(let j=5;j<45;j+=2){assert.equal(routine.blocks[j].seconds,40);assert.equal(routine.blocks[j+1].seconds,20);assert.equal(routine.blocks[j+1].move,false);assert.equal(routine.blocks[j].phase,routine.blocks[j+1].phase);}}
+  for(const routine of context.window.ROUTINES.stretching){assert.equal(routine.blocks.length,15);assert.equal(routine.blocks.filter(b=>b.phase==='Mobility / stretch').length,11);assert.ok(routine.blocks.every(b=>b.seconds===60));}
+  for(const [type,routines] of Object.entries(context.window.ROUTINES)) for(const routine of routines){tick(1);api.select(['David'],type);api.start(routine.id);api.resumeTimed();for(const block of routine.blocks)tick(block.seconds*1000);assert.equal(api.getTimed().completed.size,routine.blocks.length);assert.equal(api.getTimed().review,true);context.setChecked(['David']);await api.finishTimed();const saved=(await api.all()).filter(w=>w.type===type&&w.person==='David').at(-1);assert.equal(saved.completed,true);assert.equal(saved.completedSeconds,routine.minutes*60);assert.equal(count('Michelle',type),0);assert.equal(api.nextFor(await api.all(),'David',type),String(Number(routine.id)%3+1));}
+  assert.equal((await api.all()).length,14);assert.ok(map.has('old-d')&&map.has('old-m'));
+  console.log('PASS: all six exact-duration full follow-along timer sessions; 20 distinct 40s/20s pairs per calisthenics workout; independent rotations and preserved history.');
   console.log('PASS: actual JS business logic in harness: seeded prior history, solo/both logs, no empty log, rest waits for active participants, old gym progression, zero RIR, all six exact durations, timed pause/resume/restart/skip, partial vs complete, independent rotations, explicit selected-person save, import round-trip & invalid-file preservation.');
 })().catch(e=>{console.error(e);process.exitCode=1});
