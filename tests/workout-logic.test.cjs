@@ -19,10 +19,10 @@ vm.createContext(context);vm.runInContext(files('routines.js'),context);
 let js=files('app.js');const boot=js.indexOf('(async()=>{try{await openDB()}');assert(boot>0);
 js=js.slice(0,boot)+`
 db = globalThis.db;
-nav=()=>{};renderBlock=()=>{};renderTimedReview=()=>{stopTimed();timed.review=true;};show=()=>{};
+const realShow=show;nav=()=>{};renderBlock=()=>{};renderTimedReview=()=>{stopTimed();timed.review=true;};show=()=>{};
 globalThis.api={nextFor,lastSession,all,gd,finish,finishTimed,start,shouldRest,resumeTimed,pauseTimed,advanceTimed,renderTimed,importData,stopTimed,
   select(people,type){selected=people;workoutType=type},getActive(){return active},getTimed(){return timed},
-  putMany,getDraft(){return draft},finishReview(){timed.review=true;stopTimed()},selectedPeople(){return active.people}};
+  putMany,getDraft(){return draft},finishReview(){timed.review=true;stopTimed()},selectedPeople(){return active.people},getSelected(){return selected},abandon(){realShow('moreView')}};
 })();`;
 vm.runInContext(js,context);
 const api=context.api;
@@ -35,7 +35,7 @@ const tick=ms=>context.advance(ms);
   assert.equal((await api.lastSession('David','chest_press'))[0].weight,'50');
   Object.assign(api.gd('David',e1,1),{done:true,reps:6,weight:'55',rir:0});assert.equal(api.shouldRest(gym.blocks[0],0,1),false);
   Object.assign(api.gd('David',e2,1),{done:true,reps:7,weight:'20',rir:2});assert.equal(api.shouldRest(gym.blocks[0],1,1),true);
-  await api.finish();assert.equal(count('David','gym'),2);assert.equal(count('Michelle','gym'),1);assert.equal((await api.lastSession('David','chest_press'))[0].rir,0);
+  await api.finish();assert.equal(api.getSelected().length,0);assert.equal(count('David','gym'),2);assert.equal(count('Michelle','gym'),1);assert.equal((await api.lastSession('David','chest_press'))[0].rir,0);
   assert.equal(api.nextFor(await api.all(),'David','gym'),'1');assert.equal(api.nextFor(await api.all(),'Michelle','gym'),'2');
   tick(1);api.select(['Michelle'],'gym');api.start('2');assert.deepEqual(Array.from(api.selectedPeople()),['Michelle']);await api.finish();assert.equal(count('Michelle','gym'),1); // no fake log
   Object.assign(api.gd('Michelle',api.getActive().blocks[0].exercises[0],1),{done:true,reps:12,weight:'25',rir:2});await api.finish();assert.equal(count('Michelle','gym'),2);
@@ -49,8 +49,9 @@ const tick=ms=>context.advance(ms);
   element('#timedRestart').onclick();assert.equal(api.getTimed().remaining,60000);api.advanceTimed(false);assert.equal(api.getTimed().skipped.size,1);api.resumeTimed();tick(60000);assert.equal(api.getTimed().completed.size,1);api.finishReview();context.setChecked(['David']);await api.finishTimed();
   let all=await api.all();const partial=all.find(w=>w.type==='calisthenics');assert.equal(partial.completed,false);assert.equal(partial.completedSeconds,60);assert.equal(count('Michelle','calisthenics'),0);assert.equal(api.nextFor(all,'David','calisthenics'),'1');assert.equal(api.nextFor(all,'David','gym'),'2');
   // complete 15 min by clock; both selected but only David explicitly confirms
-  tick(1);api.select(['David','Michelle'],'stretching');api.start('1');api.resumeTimed();for(let i=0;i<15;i++)tick(60000);assert.equal(api.getTimed().completed.size,15);assert.equal(api.getTimed().review,true);context.setChecked(['David']);await api.finishTimed();
+  tick(1);api.select(['David','Michelle'],'stretching');api.start('1');api.resumeTimed();for(let i=0;i<15;i++)tick(60000);assert.equal(api.getTimed().completed.size,15);assert.equal(api.getTimed().review,true);context.setChecked(['David']);await api.finishTimed();assert.equal(api.getSelected().length,0);
   all=await api.all();const complete=all.find(w=>w.type==='stretching');assert.equal(complete.completed,true);assert.equal(complete.completedSeconds,900);assert.equal(count('Michelle','stretching'),0);assert.equal(api.nextFor(all,'David','stretching'),'2');assert.equal(api.nextFor(all,'Michelle','stretching'),'1');assert.equal(api.nextFor(all,'David','gym'),'2');assert.equal(api.nextFor(all,'Michelle','gym'),'2');
+  api.select(['Michelle'],'gym');api.start('2');api.abandon();assert.equal(api.getActive(),null);assert.equal(api.getSelected().length,0);
   // backup JSON compatibility and invalid import preserving existing records
   const backup=JSON.stringify({version:2,workouts:all});await api.importData({text:async()=>backup});assert.equal((await api.all()).length,8);
   await api.importData({text:async()=>'{"workouts":[{}]}'});assert.equal((await api.all()).length,8);

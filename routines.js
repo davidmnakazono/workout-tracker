@@ -18,26 +18,26 @@
   ];
   const work = (title, cue) => ({title,cue});
   const cal = [
-    ['A · Foundations', [
-      work('Bodyweight squat','Sit hips back toward a stable chair, stand tall. Shorten the range or use chair support.'),
-      work('Wall push-up','Hands on a sturdy wall at chest height. Bend elbows, then push back; step closer to make easier.'),
-      work('Hip hinge','Soft knees, hips back, flat back. Return tall; use hands on thighs for guidance.'),
-      work('Standing W squeeze','Elbows bent beside ribs, gently draw shoulder blades back and down; release.'),
-      work('March in place','Alternate knee lifts at a comfortable height, no jumping; steady support if needed.')
+    ['A · Balanced strength', [
+      work('Squat','Easy: chair sit-to-stand using hands if needed. Progress: free squat with a 3-second lower, pause, stand tall. Keep knees tracking toes.'),
+      work('Push-up','Easy: hands on a sturdy wall. Progress: incline push-up on a fixed countertop, then floor push-up at home if appropriate. Control the descent.'),
+      work('Hip hinge / bridge','Easy: standing hip hinge, hands on thighs. Progress: pause at the hinge, or floor glute bridge at home if appropriate. Keep the spine comfortable.'),
+      work('Self-resisted row','Draw one elbow back toward ribs while the opposite hand applies gentle opposing pressure at the wrist. Switch halfway; breathe. Progress: more controlled resistance. Optional: anchor-free band pull-apart using an intact band well below the face.'),
+      work('Core brace / plank','Easy: standing brace and slow march, breathing normally. Progress: fixed-counter incline plank, or floor plank at home if appropriate. Short rests are fine; stop if form deteriorates.')
     ]],
-    ['B · Stability', [
-      work('Chair sit-to-stand','Use a stable chair against a wall; stand slowly and sit with control. Use hands if needed.'),
-      work('Wall push-up','Step close to a sturdy wall and press with control. Keep body aligned.'),
-      work('Supported side leg raise','Hold a fixed support, lift one leg slightly to the side without leaning; switch halfway.'),
-      work('Self-resisted standing row','With elbow near ribs, draw one hand back while the other gives light opposing pressure. Switch halfway; keep breathing.'),
-      work('Two-leg calf raise','Use a sturdy wall for support. Lift both heels on flat ground, then lower slowly.')
+    ['B · Unilateral & posterior strength', [
+      work('Split squat','Easy: supported shallow split squat. Progress: deeper comfortable split squat with a 3-second lower; switch sides halfway. Keep both feet grounded, use a steady wall for balance.'),
+      work('Single-leg hip hinge','Easy: staggered-stance hinge with rear toes lightly down. Progress: supported single-leg hinge, reach hips back; switch halfway. Avoid twisting or unsteady balance.'),
+      work('Close-grip push-up','Easy: wall push-up, elbows close to ribs. Progress: fixed-counter incline or floor push-up at home if appropriate. Keep wrists comfortable and shoulders relaxed.'),
+      work('Standing W / resisted pull','Easy: controlled W squeeze with shoulder blades down. Progress: self-resisted row (opposite hand gives light opposing pressure) or intact anchor-free band pull-apart. Switch row sides halfway; breathe.'),
+      work('Bird dog / standing brace','Easy: standing opposite arm reach and leg extension with wall support as needed. Progress: controlled hands-and-knees bird dog on the home floor, if appropriate. Alternate sides; keep trunk steady.')
     ]],
-    ['C · Control', [
-      work('Reverse step tap','Step one foot back and return, alternating legs. Keep steps shallow; support if helpful.'),
-      work('Close-hand wall push-up','Hands shoulder-width on sturdy wall, elbows near ribs. Step closer to reduce effort.'),
-      work('Supported hip hinge','Hands lightly on thighs or stable support, hinge at hips and return. Keep spine neutral.'),
-      work('Standing W to reach','Draw bent elbows back comfortably, then reach forward; keep ribs relaxed.'),
-      work('Side steps with arm swing','Step side to side, gently swing arms. No jumping or rapid direction changes.')
+    ['C · Full-body conditioning', [
+      work('Low-impact jack','Easy: alternate side steps with comfortable arm reaches. Progress: brisk step jack with larger range, no jumping. Stay conversational and control landings.'),
+      work('Reverse lunge and hinge','Easy: reverse step taps and gentle hip hinges. Progress: controlled alternating reverse lunges, then a hip hinge between sides. Use wall support if needed.'),
+      work('Push-up ladder','Easy: wall push-up. Progress: fixed-counter incline or controlled floor push-up at home, if appropriate. Choose a level you can repeat with good form; slow down before fatigue.'),
+      work('Self-resisted row + lateral step','Pull one elbow toward ribs with light opposite-hand resistance. Switch halfway. Progress: add a controlled lateral step between pulls, or use an intact anchor-free band pull-apart.'),
+      work('Standing cross-body knee drive','Easy: slow alternating knee lifts toward opposite hand. Progress: brisk but controlled drives with an active abdominal brace; no jumping. Keep breathing, use support as needed.')
     ]]
   ].map(([name,moves],i)=>({
     id:String(i+1), name, minutes:30, type:'calisthenics',

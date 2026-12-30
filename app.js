@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('show'),1800)};
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
 function all(){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readonly'),r=t.objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
-function show(id){if(active&&id!=='workoutView'){if(!confirm('Leave this workout? Unsaved work will be lost.'))return;stopTimer();stopTimed();active=null;timed=null;renderToken++;$('#blockNav').innerHTML='';}$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='progressView')renderProgress();if(id==='homeView')home()}
+function show(id){if(active&&id!=='workoutView'){if(!confirm('Leave this workout? Unsaved work will be lost.'))return;stopTimer();stopTimed();active=null;timed=null;selected=[];renderToken++;$('#blockNav').innerHTML='';}$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='progressView')renderProgress();if(id==='homeView')home()}
 function target(e){return `${e.sets} × ${e.min}–${e.max} ${e.unit}`}
 const typeOf=w=>w.type||'gym';
 const titles={gym:'Gym',calisthenics:'Calisthenics',stretching:'Stretching'};
@@ -71,7 +71,7 @@ function renderTimed(){
   <div class="routine-controls"><button id="timedToggle" class="primary" type="button">${timed.running?'Pause':'Start / resume'}</button><button id="timedRestart" type="button">Restart step</button><button id="timedSkip" type="button">Skip step</button></div>
   <p class="routine-note"><strong>Next:</strong> ${next?next.title+' · '+timeText(next.seconds*1000):'Review and save'}</p>
   <div class="routine-actions"><button id="restartRoutine" class="secondary" type="button">Restart routine</button><button id="endRoutine" class="secondary" type="button">End & review</button></div>
-  <p class="routine-note">Choose an easy-to-moderate pace and adjust range or rest to ability. If cold or stiff, warm up with additional gentle movement before the stretching timer. Avoid bouncing or forcing stretches. Use only stable support. Stop for pain, dizziness, unusual breathlessness or other concerning symptoms. Seek clinician advice for medical concerns or exercise restrictions.</p></div>`;
+  <p class="routine-note">Choose the level that matches your ability: progress only when you can maintain control, use good technique and breathe normally. Rest or reduce range as needed. If cold or stiff, warm up with additional gentle movement before the stretching timer. Avoid bouncing or forcing stretches. Use only stable support. Stop for pain, dizziness, unusual breathlessness or other concerning symptoms. Seek clinician advice for medical concerns or exercise restrictions.</p></div>`;
   $('#timedToggle').onclick=()=>timed.running?pauseTimed():resumeTimed();$('#timedRestart').onclick=()=>{pauseTimed();timed.remaining=b.seconds*1000;renderTimed()};$('#timedSkip').onclick=()=>advanceTimed(false);
   $('#restartRoutine').onclick=()=>{if(confirm('Restart this routine and clear today’s step progress?')){stopTimed();timed={index:0,remaining:active.blocks[0].seconds*1000,deadline:0,running:false,completed:new Set(),skipped:new Set(),review:false};renderTimed()}};
   $('#endRoutine').onclick=()=>{pauseTimed();timed.review=true;renderTimedReview()};
@@ -115,7 +115,7 @@ async function finishTimed(){
   const date=new Date().toISOString(),complete=timed.completed.size===active.blocks.length,seconds=[...timed.completed].reduce((n,i)=>n+active.blocks[i].seconds,0);
   try{
     await putMany(people.map(person=>({id:`${active.groupSessionId}-${person}`,groupSessionId:active.groupSessionId,person,type:active.type,day:active.day,name:active.name,date,startedAt:active.startedAt,sets:[],completed:complete,completedSeconds:seconds,plannedSeconds:active.minutes*60,completedSteps:[...timed.completed],skippedSteps:[...timed.skipped]})));
-    active=null;timed=null;$('#progressPerson').value=people[0];$('#progressType').value=workoutType;toast(people.join(' + ')+' routine saved');show('progressView');
+    active=null;timed=null;selected=[];$('#progressPerson').value=people[0];$('#progressType').value=workoutType;toast(people.join(' + ')+' routine saved');show('progressView');
   }catch{toast('Saving failed. Try again.')}finally{saving=false;}
 }
 async function finish(){
@@ -128,7 +128,7 @@ async function finish(){
   saving=true;stopTimer();const date=new Date().toISOString();
   try{
     await putMany(people.map(person=>({id:`${active.groupSessionId}-${person}`,groupSessionId:active.groupSessionId,person,day:active.day,name:active.name,date,startedAt:active.startedAt,sets:byPerson[person]})));
-    active=null;toast(people.join(' + ')+' workout saved');$('#progressPerson').value=people[0];$('#progressType').value='gym';show('progressView');
+    active=null;selected=[];toast(people.join(' + ')+' workout saved');$('#progressPerson').value=people[0];$('#progressType').value='gym';show('progressView');
   }catch{toast('Saving failed. Try again.')}finally{saving=false;}
 }
 function putMany(records){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite'),store=t.objectStore(STORE);records.forEach(o=>store.put(o));t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
